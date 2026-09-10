@@ -11,6 +11,7 @@ import ResumeModal from './components/ResumeModal';
 import CommandPalette from './components/CommandPalette';
 import ProjectCaseStudyModal from './components/ProjectCaseStudyModal';
 import DeveloperTelemetryPill from './components/DeveloperTelemetryPill';
+import AudioControllerPill from './components/AudioControllerPill';
 import SystemRebootOverlay from './components/SystemRebootOverlay';
 import GlobalSpotlight from './components/GlobalSpotlight';
 import { CheckCircle2 } from 'lucide-react';
@@ -148,7 +149,7 @@ function App() {
 
       {/* Interactive Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900/95 border border-purple-500/40 text-white shadow-2xl shadow-black/60 backdrop-blur-md animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-16 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900/95 border border-purple-500/40 text-white shadow-2xl shadow-black/60 backdrop-blur-md animate-in fade-in slide-in-from-bottom-5 duration-300">
           <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
           <span className="text-xs sm:text-sm font-medium">{toastMessage}</span>
         </div>
@@ -178,8 +179,11 @@ function App() {
         <Contact showToast={showToast} />
       </main>
 
-      {/* Developer Telemetry Floating Pill */}
+      {/* Developer Telemetry Floating Pill (Bottom-Left) */}
       <DeveloperTelemetryPill onTriggerReboot={handleTriggerReboot} />
+
+      {/* Persistent Audio Controller Floating Pill (Bottom-Right) */}
+      <AudioControllerPill />
 
       {/* Footer */}
       <Footer />

@@ -85,6 +85,7 @@ const InteractiveTerminal = ({ onNavigate, onOpenResume, onSelectProject, onTrig
   • certifications - Verified software engineering certificates
   • resume         - Open and print verified PDF resume
   • hire / contact - Phone, email & copy to clipboard
+  • sound / audio  - Turn ON/OFF tactile sound FX (try: sound on, sound off)
   • reboot / boot  - Simulate Windows update & system reboot
   • matrix         - Toggle green Matrix digital rain mode
   • clear          - Clear the terminal screen`
@@ -239,6 +240,43 @@ Feel free to reach out directly anytime.`
           content: 'Access granted: Visitor has elevated privileges. Welcome, friend.'
         });
         break;
+
+      case 'sound':
+      case 'audio': {
+        const isNowEnabled = sound.toggle();
+        newEntries.push({
+          type: 'output',
+          color: isNowEnabled ? 'text-emerald-400' : 'text-slate-400',
+          content: isNowEnabled
+            ? '✔ Sound FX ENABLED. Tactile audio micro-delights active on clicks, keys, and tabs.'
+            : '✖ Sound FX MUTED.'
+        });
+        break;
+      }
+
+      case 'sound on':
+      case 'audio on':
+      case 'unmute': {
+        sound.enable();
+        newEntries.push({
+          type: 'output',
+          color: 'text-emerald-400',
+          content: '✔ Sound FX ENABLED. Tactile audio micro-delights active on clicks, keys, and tabs.'
+        });
+        break;
+      }
+
+      case 'sound off':
+      case 'audio off':
+      case 'mute': {
+        sound.disable();
+        newEntries.push({
+          type: 'output',
+          color: 'text-slate-400',
+          content: '✖ Sound FX MUTED.'
+        });
+        break;
+      }
 
       case 'reboot':
       case 'restart':
@@ -419,7 +457,7 @@ Feel free to reach out directly anytime.`
         {/* Quick-Prompt Pills */}
         <div className="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2 border-t border-slate-900">
           <span className="text-[10px] uppercase font-mono text-slate-500 mr-1">Quick Run:</span>
-          {['skills', 'projects', 'experience', 'education', 'patents', 'hire', 'reboot', 'matrix', 'clear'].map((cmd) => (
+          {['skills', 'projects', 'experience', 'education', 'patents', 'hire', 'sound', 'reboot', 'matrix', 'clear'].map((cmd) => (
             <button
               key={cmd}
               type="button"

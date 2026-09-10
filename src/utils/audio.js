@@ -3,6 +3,22 @@ class SoundEngine {
   constructor() {
     this.audioCtx = null;
     this.enabled = false; // Default muted for respectful UX, toggled by user
+    this.listeners = new Set();
+  }
+
+  subscribe(callback) {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
+  }
+
+  notify() {
+    this.listeners.forEach((fn) => {
+      try {
+        fn(this.enabled);
+      } catch {
+        // ignore
+      }
+    });
   }
 
   init() {
@@ -23,7 +39,25 @@ class SoundEngine {
       }
       this.playPop(520);
     }
+    this.notify();
     return this.enabled;
+  }
+
+  enable() {
+    this.enabled = true;
+    this.init();
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+    this.playSuccess();
+    this.notify();
+    return true;
+  }
+
+  disable() {
+    this.enabled = false;
+    this.notify();
+    return false;
   }
 
   isEnabled() {
