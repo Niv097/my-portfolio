@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#fbf6ea" stroke="#e4cf9b" stroke-width="2"/>
-  <text x="24" y="31" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="-1" fill="#17140d">N<tspan fill="#c49633">S</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6e7bd"/>
+      <stop offset="100%" stop-color="#c49633"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#ffffff" stroke="#e4cf9b" stroke-width="3"/>
+  <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#g)" opacity="0.22"/>
+  <path d="M16 44V20h5.2l11.6 15.6V20H38v24h-5.2L21.2 28.4V44H16z" fill="#17140d"/>
+  <circle cx="46.5" cy="40.5" r="4.5" fill="#c49633"/>
 </svg>
