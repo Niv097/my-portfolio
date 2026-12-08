@@ -1,69 +1,151 @@
-import React from 'react';
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
-import { personalInfo } from '../data/portfolioData';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { capabilities, personalInfo } from '../data/siteData';
+import SlideArrow from './SlideArrow';
 
-const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+export default function Footer({ navigate, onOpenResume, showToast }) {
+  const [copied, setCopied] = useState(false);
+  const [wordExpanded, setWordExpanded] = useState(false);
+  const wordRef = useRef(null);
+
+  useEffect(() => {
+    const el = wordRef.current;
+    if (!el || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setWordExpanded(entry.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      showToast('Email copied to clipboard');
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.location.href = `mailto:${personalInfo.email}`;
+    }
   };
 
   return (
-    <footer className="relative z-10 border-t border-slate-900 bg-[#070A11] py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-          {/* Brand & Copyright */}
-          <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-              <span className="text-lg font-bold text-white tracking-tight">Niv Sapra</span>
-              <span className="text-xs text-slate-500">•</span>
-              <span className="text-xs text-purple-400 font-medium">Portfolio 2026</span>
+    <footer className="ft">
+      <div className="wrap">
+        <div className="ft-grid">
+          <div>
+            <span className="ft-label">Say hello</span>
+            <div className="ft-email-row">
+              <a className="ft-email" href={`mailto:${personalInfo.email}`}>
+                {personalInfo.email}
+              </a>
+              <button
+                type="button"
+                className="ft-email-btn"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address"
+                title="Copy email address"
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+              </button>
             </div>
-            <p className="text-xs text-slate-400">
-              © 2026 Niv Sapra. All rights reserved.
+            <div style={{ marginTop: '18px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600 }}>
+              <span className="pulse-dot" aria-hidden="true" />
+              <span>Open for software engineering roles</span>
+            </div>
+            <p style={{ marginTop: '6px', fontSize: '13px', color: 'var(--mute)' }}>
+              {personalInfo.location} · Remote &amp; On-site
             </p>
           </div>
 
-          {/* Social Links */}
-          <div className="flex items-center gap-3">
-            <a
-              href={personalInfo.github}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub Profile"
-              className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:border-slate-700 hover:bg-slate-800 transition-colors"
-            >
-              <Github size={16} />
-            </a>
-            <a
-              href={personalInfo.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn Profile"
-              className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-slate-700 hover:bg-slate-800 transition-colors"
-            >
-              <Linkedin size={16} />
-            </a>
-            <a
-              href={`mailto:${personalInfo.email}`}
-              aria-label="Send Email"
-              className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-pink-400 hover:border-slate-700 hover:bg-slate-800 transition-colors"
-            >
-              <Mail size={16} />
-            </a>
+          <div>
+            <span className="ft-label">Site</span>
+            <div className="ft-links">
+              <button type="button" onClick={() => navigate('/works')}>Works</button>
+              <button type="button" onClick={() => navigate('/about')}>About</button>
+              <button type="button" onClick={() => navigate('/contact')}>Contact</button>
+              <button type="button" onClick={onOpenResume}>Resume (PDF)</button>
+            </div>
+          </div>
 
-            {/* Back to top */}
-            <button
-              onClick={scrollToTop}
-              aria-label="Scroll back to top"
-              className="w-9 h-9 ml-2 rounded-xl bg-purple-950/60 border border-purple-800/60 flex items-center justify-center text-purple-300 hover:bg-purple-900/80 hover:text-white transition-colors"
+          <div>
+            <span className="ft-label">Capabilities</span>
+            <div className="ft-links">
+              {capabilities.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => navigate(`/services#${c.id}`)}
+                >
+                  {c.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="ft-label">Follow</span>
+            <div className="ft-links">
+              <a href={personalInfo.github} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                GitHub <ArrowUpRight size={14} />
+              </a>
+              <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                LinkedIn <ArrowUpRight size={14} />
+              </a>
+              <button type="button" onClick={() => navigate('/contact')} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--acc-deep)', fontWeight: 600 }}>
+                Hire Niv <SlideArrow size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={wordRef}
+          className={`ft-word ${wordExpanded ? 'is-expanded' : ''}`}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 1000 190"
+            width="100%"
+            preserveAspectRatio="xMidYMid meet"
+            style={{ display: 'block', overflow: 'visible' }}
+          >
+            <text
+              x="0"
+              y="168"
+              textLength="1000"
+              lengthAdjust="spacing"
+              fill="currentColor"
+              style={{
+                fontFamily: 'var(--fd)',
+                fontWeight: 800,
+                fontSize: '210px',
+                textTransform: 'uppercase',
+              }}
             >
-              <ArrowUp size={16} />
+              NIV SAPRA
+            </text>
+          </svg>
+        </div>
+
+        <div className="ft-legal">
+          <span>© 2026 {personalInfo.name}. Software Developer &amp; AI Systems Engineer.</span>
+          <div className="ft-legal-right">
+            <button type="button" onClick={() => navigate('/privacy-policy')}>Privacy</button>
+            <button type="button" onClick={() => navigate('/terms')}>Terms</button>
+            <button
+              type="button"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, color: 'var(--ink)' }}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              Back to top <ArrowUp size={14} />
             </button>
           </div>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

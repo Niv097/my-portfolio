@@ -8,7 +8,7 @@ export const personalInfo = {
   email: "sapraniv.v@gmail.com",
   github: "https://github.com/Niv097",
   linkedin: "https://www.linkedin.com/in/niv-sapra-4991902a9",
-  avatar: "https://avatars.githubusercontent.com/u/137030464?v=4",
+  avatar: "/niv-avatar.jpg",
   banner: "/WEB.jpg",
   bio: [
     "I am a versatile Software Developer and AI Systems Engineer with hands-on experience building mission-critical cybercrime case management systems, orchestrating GenAI workflows with Model Context Protocol (MCP), and engineering full-stack applications.",

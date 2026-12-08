@@ -1,211 +1,268 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, FileText, ArrowUpRight, Volume2, VolumeX, RotateCcw, Terminal } from 'lucide-react';
-import { sound } from '../utils/audio';
-import DecryptedText from './DecryptedText';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { capabilities, personalInfo } from '../data/siteData';
+import DeviceMockup from './DeviceMockups';
+import SlideArrow from './SlideArrow';
 
-const Navbar = ({ activeSection, onNavigate, onOpenResume, onTriggerReboot }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isSoundOn, setIsSoundOn] = useState(sound.isEnabled());
+export default function Navbar({ route, navigate, onOpenResume }) {
+  const [solid, setSolid] = useState(route !== '/');
+  const [ddOpen, setDdOpen] = useState(false);
+  const [hoveredSvc, setHoveredSvc] = useState(capabilities[0]);
+  const [mobOpen, setMobOpen] = useState(false);
+  const ddRef = useRef(null);
+  const btnRef = useRef(null);
 
-  // Automatically close mobile menu when the user scrolls the page
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-
-    const handleScroll = () => {
-      setMobileMenuOpen(false);
+    const update = () => {
+      if (route !== '/') {
+        setSolid(true);
+      } else {
+        setSolid(window.scrollY > 520);
+      }
     };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [route]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [mobileMenuOpen]);
+  useEffect(() => {
+    setDdOpen(false);
+    setMobOpen(false);
+  }, [route]);
 
-  const navItems = [
-    { id: 'about', label: 'About' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' }
-  ];
+  useEffect(() => {
+    if (!ddOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDdOpen(false);
+    };
+    const onClick = (e) => {
+      if (
+        ddRef.current &&
+        !ddRef.current.contains(e.target) &&
+        btnRef.current &&
+        !btnRef.current.contains(e.target)
+      ) {
+        setDdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [ddOpen]);
 
-  const handleItemClick = (id) => {
-    sound.playClick(750);
-    onNavigate(id);
-    setMobileMenuOpen(false);
-  };
+  const isWorks = route.startsWith('/works');
+  const isServices = route.startsWith('/services');
+  const isAbout = route.startsWith('/about');
+  const isContact = route.startsWith('/contact');
 
-  const handleToggleSound = () => {
-    const newState = sound.toggle();
-    setIsSoundOn(newState);
+  const goService = (id) => {
+    setDdOpen(false);
+    navigate(`/services#${id}`);
   };
 
   return (
     <>
-      {/* Mobile Drawer Backdrop Overlay (close on tap outside) */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] md:hidden animate-in fade-in duration-200"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Floating Island Navbar */}
-      <header className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-4xl transition-all duration-300">
-        <div className="flex items-center justify-between px-3 sm:px-4 py-2 rounded-full bg-[#080C16]/90 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/80">
-          {/* Logo / Brand Initials */}
+      <header className={`hd ${solid ? 'solid' : ''}`}>
+        <div className="hd-inner">
           <button
-            onClick={() => handleItemClick('home')}
-            className="flex items-center gap-2.5 focus:outline-none group shrink-0"
-            aria-label="Scroll to top"
+            type="button"
+            className="logo"
+            onClick={() => navigate('/')}
+            aria-label="Niv Sapra Home"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-cyan-400 p-[1.5px] transition-transform duration-300 group-hover:scale-105 shadow-sm shadow-purple-500/30 shrink-0">
-              <div className="w-full h-full bg-[#0A0E1A] rounded-full flex items-center justify-center text-purple-300 group-hover:text-cyan-300 transition-colors">
-                <Terminal size={14} />
-              </div>
-            </div>
-            <div className="w-[72px] hidden sm:inline-block text-left overflow-hidden whitespace-nowrap shrink-0">
-              <DecryptedText
-                text="Niv Sapra"
-                className="text-sm font-bold text-white tracking-tight group-hover:text-purple-300 transition-colors"
-              />
-            </div>
+            Niv<span className="logo-dot">.</span>
           </button>
 
-          {/* Desktop Nav Items (visible on md screens >= 768px) */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-950/60 px-2 py-1 rounded-full border border-slate-800/80">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleItemClick(item.id)}
-                  className={`px-3.5 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${
-                    isActive
-                      ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/30'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+          <nav className="nav-pill" aria-label="Main">
+            <button
+              type="button"
+              className={`nav-item ${isWorks ? 'active' : ''}`}
+              onClick={() => navigate('/works')}
+            >
+              Works
+            </button>
+            <button
+              ref={btnRef}
+              type="button"
+              className={`nav-item ${isServices ? 'active' : ''}`}
+              aria-expanded={ddOpen}
+              aria-controls="dd-services"
+              onClick={() => setDdOpen((o) => !o)}
+            >
+              Services <ChevronDown size={14} />
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${isAbout ? 'active' : ''}`}
+              onClick={() => navigate('/about')}
+            >
+              About
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${isContact ? 'active' : ''}`}
+              onClick={() => navigate('/contact')}
+            >
+              Contact
+            </button>
           </nav>
 
-          {/* Right Island Tools */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Reboot System Simulation Button */}
+          <div className="hd-cta-wrap">
             <button
-              onClick={() => {
-                sound.playClick(650);
-                if (onTriggerReboot) onTriggerReboot();
-              }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-xs font-medium transition-all hover:scale-105 active:scale-95 shadow-sm"
-              title="Simulate Windows Update & System Reboot"
-              aria-label="Reboot NivOS System"
+              type="button"
+              className="btn acc"
+              onClick={() => navigate('/contact')}
             >
-              <RotateCcw size={12} className="text-amber-400" />
-              <span>Reboot</span>
+              <span>Hire Niv</span>
+              <span className="btn-circle">
+                <SlideArrow size={15} />
+              </span>
             </button>
-
-            {/* Resume Button */}
             <button
-              onClick={() => {
-                sound.playPop(500);
-                onOpenResume();
-              }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 text-xs font-medium transition-all"
+              type="button"
+              className="mob-menu-btn"
+              aria-label="Open menu"
+              onClick={() => setMobOpen(true)}
             >
-              <FileText size={13} className="text-indigo-400" />
-              <span>Resume</span>
-            </button>
-
-            {/* Primary Contact CTA Button */}
-            <button
-              onClick={() => handleItemClick('contact')}
-              className="flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:opacity-95 shadow-md shadow-purple-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
-            >
-              <span>Contact</span>
-              <ArrowUpRight size={13} />
-            </button>
-
-            {/* Mobile Menu Toggle (visible on screens < 768px) */}
-            <button
-              onClick={() => {
-                sound.playClick(500);
-                setMobileMenuOpen(!mobileMenuOpen);
-              }}
-              className="md:hidden p-1.5 rounded-full text-slate-300 hover:text-white bg-slate-900 border border-slate-800"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+              <Menu size={18} />
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden mt-2 p-4 rounded-3xl bg-[#080C16]/98 backdrop-blur-2xl border border-white/10 shadow-2xl animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleItemClick(item.id)}
-                    className={`text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-
-              <div className="pt-3 mt-2 border-t border-slate-800 flex flex-col gap-2">
-                <button
-                  onClick={handleToggleSound}
-                  className="flex items-center justify-between px-4 py-2 rounded-xl text-xs text-slate-300 bg-slate-900 border border-slate-800"
-                >
-                  <span className="flex items-center gap-2">
-                    {isSoundOn ? <Volume2 size={14} className="text-purple-400" /> : <VolumeX size={14} />}
-                    <span>Tactile UI Audio FX</span>
-                  </span>
-                  <span className="font-mono text-purple-300">{isSoundOn ? 'ENABLED' : 'MUTED'}</span>
-                </button>
-
-
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenResume();
-                  }}
-                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-800 hover:bg-slate-800"
-                >
-                  <FileText size={14} className="text-purple-400" />
-                  <span>Preview Resume / CV</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    if (onTriggerReboot) onTriggerReboot();
-                  }}
-                  className="flex items-center justify-between px-4 py-2 rounded-xl text-xs text-yellow-300 bg-yellow-950/40 border border-yellow-800/50 hover:bg-yellow-900/50"
-                >
-                  <span className="flex items-center gap-2">
-                    <RotateCcw size={14} className="text-yellow-400" />
-                    <span>Reboot NivOS System</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-yellow-400">Windows Update</span>
-                </button>
+      {/* Services Frosted Dropdown */}
+      <div
+        ref={ddRef}
+        id="dd-services"
+        role="menu"
+        className={`dd ${ddOpen ? 'open' : ''}`}
+        aria-hidden={!ddOpen}
+      >
+        <div className="dd-list">
+          {capabilities.map((cap) => (
+            <button
+              key={cap.id}
+              type="button"
+              role="menuitem"
+              className={`dd-row ${hoveredSvc.id === cap.id ? 'hovered' : ''}`}
+              onMouseEnter={() => setHoveredSvc(cap)}
+              onFocus={() => setHoveredSvc(cap)}
+              onClick={() => goService(cap.id)}
+            >
+              <div className="dd-row-left">
+                <span className="dd-num">{cap.number}</span>
+                <div>
+                  <div className="dd-title">{cap.title}</div>
+                  <div className="dd-sub">{cap.timing}</div>
+                </div>
               </div>
+              <SlideArrow size={14} />
+            </button>
+          ))}
+        </div>
+
+        <div className="dd-side">
+          <div className="dd-img">
+            <DeviceMockup type={hoveredSvc.mockupType} compact />
+          </div>
+          <div>
+            <p style={{ fontSize: '12.5px', lineHeight: 1.5, color: 'var(--ink-2)', marginBottom: '10px' }}>
+              {hoveredSvc.shortDesc}
+            </p>
+            <div className="dd-side-links">
+              <button
+                type="button"
+                className="u-link"
+                onClick={() => {
+                  setDdOpen(false);
+                  navigate('/services');
+                }}
+              >
+                All capabilities
+              </button>
+              <button
+                type="button"
+                className="u-link"
+                onClick={() => {
+                  setDdOpen(false);
+                  navigate('/contact');
+                }}
+              >
+                Hire Niv
+              </button>
             </div>
           </div>
-        )}
-      </header>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobOpen && (
+        <div className="mob-drawer" role="dialog" aria-label="Mobile navigation">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="logo">
+              {personalInfo.name}
+              <span className="logo-dot">.</span>
+            </span>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close menu"
+              onClick={() => setMobOpen(false)}
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBlock: 'auto' }}>
+            {[
+              { label: 'Home', path: '/' },
+              { label: 'Works', path: '/works' },
+              { label: 'Services', path: '/services' },
+              { label: 'About', path: '/about' },
+              { label: 'Contact', path: '/contact' },
+            ].map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                style={{
+                  textAlign: 'left',
+                  fontSize: '36px',
+                  fontWeight: 600,
+                  letterSpacing: '-0.04em',
+                }}
+                onClick={() => navigate(item.path)}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="u-link"
+              style={{ alignSelf: 'flex-start', marginTop: '8px' }}
+              onClick={() => {
+                setMobOpen(false);
+                onOpenResume();
+              }}
+            >
+              View Resume
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn acc"
+            onClick={() => navigate('/contact')}
+          >
+            <span>Hire Me</span>
+            <span className="btn-circle">
+              <SlideArrow size={16} />
+            </span>
+          </button>
+        </div>
+      )}
     </>
   );
-};
-
-export default Navbar;
+}
